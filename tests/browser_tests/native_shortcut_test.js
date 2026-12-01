@@ -1,5 +1,5 @@
 import puppeteer from "puppeteer";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Run only on an explicitly supplied, isolated X server. Never inject keys into the user's desktop.
 const display = Deno.env.get("BROVIM_NATIVE_DISPLAY");
@@ -548,6 +548,54 @@ try {
   await keys("tap:d");
   await typed("abcd");
   pass("Native held grid returns the focus to the text field, cancelled or committed");
+
+  const svgPath = `${testProfile}/drawing.svg`;
+  await Deno.writeTextFile(
+    svgPath,
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="1800" viewBox="10 20 50 900"><rect x="10" y="20" width="50" height="900" fill="purple"/></svg>',
+  );
+  assert(
+    await worker.evaluate(() => chrome.extension.isAllowedFileSchemeAccess()),
+    "The disposable extension has file access disabled",
+  );
+  const svg = await browser.newPage();
+  svg.setDefaultTimeout(5000);
+  await svg.goto(pathToFileURL(svgPath).href);
+  await svg.bringToFront();
+  await keys("focus:drawing.svg");
+  await until(() => svg.evaluate(() => document.hasFocus()), "SVG page did not gain focus");
+  const svgId = await activeTabId();
+  await svg.evaluate(() => scrollTo(0, 200));
+  await svg.waitForFunction(() => scrollY === 200);
+  await keys("down:Alt_L", "tap:q");
+  await switcher(svg);
+  assert(await activeTabId() === svgId, "Holding Alt+Q left the local SVG");
+  assert(
+    await svg.evaluate(() => {
+      const frame = document.querySelector("div:popover-open").shadowRoot
+        .querySelector("iframe.tab-switcher-frame");
+      const rect = frame.getBoundingClientRect();
+      return rect.x === 0 && rect.y === 0 && rect.width === innerWidth &&
+        rect.height === innerHeight && scrollY === 200;
+    }),
+    "The grid did not fill the viewport over the scrolled SVG",
+  );
+  await keys("tap:Escape", "up:Alt_L");
+  await until(async () => !await gridVisible(svg), "Escape did not close the grid on the SVG");
+  assert(await activeTabId() === svgId, "Cancelling the grid left the SVG");
+  await keys("down:Alt_L", "tap:q");
+  await switcher(svg);
+  await keys("up:Alt_L");
+  await until(async () => await activeTabId() === typingId, "Releasing Alt did not switch tabs");
+  await tap();
+  await until(async () => await activeTabId() === svgId, "A tap did not switch back to the SVG");
+  await tap();
+  await until(
+    async () => await activeTabId() === typingId,
+    "A tap did not switch away from the SVG",
+  );
+  await svg.close();
+  pass("Native held Alt+Q opens the grid on a local SVG and a tap switches directly");
 
   const embedding = await browser.newPage();
   embedding.setDefaultTimeout(5000);

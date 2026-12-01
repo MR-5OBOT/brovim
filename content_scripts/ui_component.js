@@ -56,12 +56,12 @@ class UIComponent {
     const styleSheet = DomUtils.createElement("style");
     styleSheet.type = "text/css";
     // Default to everything hidden while the stylesheet loads.
-    styleSheet.innerHTML = "iframe {display: none;}";
+    styleSheet.textContent = "iframe {display: none;}";
 
     // Fetch "content_scripts/vimium.css" from chrome.storage.session; the background page caches
     // it there.
     chrome.storage.session.get("vimiumCSSInChromeStorage")
-      .then((items) => styleSheet.innerHTML = items.vimiumCSSInChromeStorage);
+      .then((items) => styleSheet.textContent = items.vimiumCSSInChromeStorage);
 
     this.iframeElement.className = className;
 
@@ -147,6 +147,12 @@ class UIComponent {
       await DomUtils.documentReady();
       this.handleDarkReaderFilter();
     }
+    if (DomUtils.isSvgDocument()) {
+      // Put the frame in the top layer so its layout uses the viewport, outside SVG coordinates.
+      shadowWrapper.popover = "manual";
+      shadowWrapper.style.cssText =
+        "all: initial; position: fixed; inset: 0; width: 0; height: 0; overflow: visible; filter: none !important;";
+    }
     document.documentElement.appendChild(shadowWrapper);
     this.attached = true;
   }
@@ -219,6 +225,8 @@ class UIComponent {
     }
     this.focusOptions = focusOptions;
     await this.postMessage(messageData);
+    const host = this.shadowDOM.host;
+    if (host.popover === "manual" && host.isConnected) host.showPopover();
     this.setIframeVisible(true);
     if (this.focusOptions.focus) {
       this.previousFocus = this.focusOptions.restoreFocus ? DomUtils.deepActiveElement() : null;
@@ -282,6 +290,8 @@ class UIComponent {
         }
       }
     }
+    const host = this.shadowDOM.host;
+    if (host.popover === "manual" && host.isConnected) host.hidePopover();
     this.focusOptions = {};
     this.postMessage({ name: "hidden" }); // Inform the UI component that it is hidden.
   }

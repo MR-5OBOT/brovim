@@ -321,7 +321,7 @@ function focusThisFrame(request) {
     globalThis.focus();
     // On Firefox, window.focus doesn't always draw focus back from a child frame (bug 554039). We
     // blur the active element if it is an iframe, which gives the window back focus as intended.
-    if (document.activeElement.tagName.toLowerCase() === "iframe") {
+    if (document.activeElement?.tagName.toLowerCase() === "iframe") {
       document.activeElement.blur();
     }
     if (request.highlight) {
