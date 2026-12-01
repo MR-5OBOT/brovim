@@ -36,6 +36,16 @@ context("isUrl", () => {
 });
 
 context("convertToUrl", () => {
+  should("recognize and encode absolute file paths", async () => {
+    const path = "/tmp/design drafts/cycle #1?100%.svg";
+    assert.isTrue(await UrlUtils.isUrl(path));
+    assert.equal(
+      "file:///tmp/design%20drafts/cycle%20%231%3F100%25.svg",
+      await UrlUtils.convertToUrl(path),
+    );
+    assert.equal(null, await UrlUtils.convertToUrl("//example.com/path"));
+  });
+
   should("detect and clean up valid URLs", async () => {
     assert.equal("http://www.google.com/", await UrlUtils.convertToUrl("http://www.google.com/"));
     assert.equal(
