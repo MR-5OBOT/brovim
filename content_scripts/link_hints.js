@@ -1281,6 +1281,15 @@ const LocalHints = {
       }
     }
 
+    // MUI tooltip triggers (the "?" icons) open on hover; the hint's click sends that mouseover, and
+    // Escape sends the mouseout that closes them.
+    if (
+      !isClickable && this.hintCustomMenus &&
+      element.hasAttribute("data-mui-internal-clone-element")
+    ) {
+      isClickable = possibleFalsePositive = true;
+    }
+
     // If the span is clickable but wraps something else that is clickable, we want to instead favor
     // showing hints for descendants which are clickable. Flag the span as a possible false postive.
     if (tagName == "span") {

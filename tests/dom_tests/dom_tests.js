@@ -139,7 +139,8 @@ context("Custom menu hints", () => {
     initializeModeState();
     document.getElementById("test-div").innerHTML =
       '<div id="menu" style="cursor: pointer"><div id="label">Select status</div></div>' +
-      '<div id="option" role="option">Active</div>';
+      '<div id="option" role="option">Active</div>' +
+      '<span id="tip" data-mui-internal-clone-element="true">?</span>';
     stubSettings("filterLinkHints", false);
     stubSettings("linkHintCharacters", "ab");
     stub(globalThis, "windowIsFocused", () => true);
@@ -150,10 +151,13 @@ context("Custom menu hints", () => {
   const hintedIds = () =>
     LocalHints.getLocalHints().map((h) => h.element.id).filter(Boolean).sort();
 
-  should("hint hand-cursor elements and menu roles, not the children inheriting the cursor", () => {
-    stubSettings("hintCustomMenus", true);
-    assert.equal(["menu", "option"], hintedIds());
-  });
+  should(
+    "hint hand-cursor elements, menu roles, tooltip triggers; not cursor-inheriting kids",
+    () => {
+      stubSettings("hintCustomMenus", true);
+      assert.equal(["menu", "option", "tip"], hintedIds());
+    },
+  );
 
   should("hint neither when the setting is off", () => {
     stubSettings("hintCustomMenus", false);
