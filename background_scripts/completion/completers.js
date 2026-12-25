@@ -71,43 +71,28 @@ export class Suggestion {
 
   generateHtml() {
     if (this.html) return this.html;
-    const relevancyHtml = showRelevancy
-      ? `<span class='relevancy'>${this.computeRelevancy()}</span>`
-      : "";
-    const insertTextClass = this.insertText ? "" : "no-insert-text";
-    const insertTextIndicator = "&#8618;"; // A right hooked arrow.
     if (this.insertText && this.isCustomSearch) {
       this.title = this.insertText;
     }
+    // A right hooked arrow.
+    const insertTextHtml = this.insertText ? "<span class='insert-text'>&#8618;</span>" : "";
     let faviconHtml = "";
-    if (this.description === "tab" && !bgUtils.isFirefox()) {
+    if (!bgUtils.isFirefox()) {
       const faviconUrl = new URL(chrome.runtime.getURL("/_favicon/"));
       faviconUrl.searchParams.set("pageUrl", this.url);
       faviconUrl.searchParams.set("size", "16");
-      faviconHtml = `<img class="icon" src="${faviconUrl.toString()}" />`;
+      faviconHtml = `<img class="icon" alt="" src="${faviconUrl.toString()}">`;
     }
-    if (this.isCustomSearch) {
-      this.html = `\
-<div class="top-half">
-   <span class="source ${insertTextClass}">${insertTextIndicator}</span><span class="source">${this.description}</span>
-   <span class="title">${this.highlightQueryTerms(Utils.escapeHtml(this.title))}</span>
-   ${relevancyHtml}
- </div>\
-`;
-    } else {
-      this.html = `\
-<div class="top-half">
-   <span class="source ${insertTextClass}">${insertTextIndicator}</span><span class="source">${this.description}</span>
-   <span class="title">${this.highlightQueryTerms(Utils.escapeHtml(this.title))}</span>
- </div>
- <div class="bottom-half">
-  <span class="source no-insert-text">${insertTextIndicator}</span>${faviconHtml}<span class="url">${
-        this.highlightQueryTerms(Utils.escapeHtml(this.shortenUrl()))
-      }</span>
-  ${relevancyHtml}
-</div>\
-`;
-    }
+    const title = this.highlightQueryTerms(Utils.escapeHtml(this.title));
+    const urlHtml = this.isCustomSearch
+      ? ""
+      : `<span class="url">${this.highlightQueryTerms(Utils.escapeHtml(this.shortenUrl()))}</span>`;
+    const relevancyHtml = showRelevancy
+      ? `<span class='relevancy'>${this.computeRelevancy()}</span>`
+      : "";
+    this.html = `\
+<span class="source">${this.description}</span>${faviconHtml}\
+<span class="title">${title}</span>${urlHtml}${insertTextHtml}${relevancyHtml}`;
     return this.html;
   }
 

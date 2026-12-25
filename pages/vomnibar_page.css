@@ -37,6 +37,7 @@ ul {
   box-shadow: 0 0 4px 1px #3a393a;
   overflow: hidden;
   z-index: 2139999999;
+  /* Here, not on the page: a page whose scheme differs from its frame's is drawn opaque. */
   color-scheme: dark;
   transition: width 0.15s ease;
 }
@@ -76,127 +77,90 @@ ul {
   color: #6e6e6e;
 }
 
+/* Forced, over vimium.css's colour for selections on web pages. */
 #vomnibar input::selection {
-  color: #ffffff;
-  background-color: #4a026e;
+  background: #4a4a4a !important;
 }
 
 #vomnibar ul {
-  background: #000000;
-  /* Separates the results from the input. */
-  border-top: 1px solid #242324;
+  margin-bottom: 4px;
   max-height: min(440px, calc(50vh - 40px));
   overflow-y: auto;
 }
 
+/* One line each: where it comes from, its icon, its title, and its address on the right. */
 #vomnibar li {
-  border-bottom: 1px solid #151515;
-  line-height: 1.3em;
-  padding: 10px 25px;
-  font-size: 15px;
-  position: relative;
-  display: list-item;
-  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 12px;
+  color: #c4c4c4;
+  font-size: 14px;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.1s ease;
 }
 
 #vomnibar li:hover {
-  background-color: #0c0c0c;
-}
-
-#vomnibar li:last-of-type {
-  border-bottom: none;
-}
-
-#vomnibar li .top-half,
-#vomnibar li .bottom-half {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-#vomnibar li .top-half {
-  font-size: 15px;
-  font-weight: 500;
-  color: #e6e6e6;
-}
-
-#vomnibar li .bottom-half {
-  font-size: 13px;
-  margin-top: 4px;
-  padding: 1px 0;
-  color: #999999;
-}
-
-#vomnibar li .icon {
-  padding: 0 10px 0 2px;
-  vertical-align: middle;
-}
-
-#vomnibar li .icon img {
-  vertical-align: middle;
-  border-radius: 2px;
+  background: #121212;
 }
 
 #vomnibar li .source {
-  display: inline-block;
-  font-size: 11px;
-  line-height: 16px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 2px;
-  background: rgba(74, 2, 110, 0.25);
-  color: #b18ac9;
-  margin-right: 8px;
-}
-
-#vomnibar li .relevancy {
-  position: absolute;
-  right: 12px;
-  top: 10px;
-  font-family: monospace;
-  font-size: 11px;
-  color: #6e6e6e;
+  flex: none;
+  box-sizing: border-box;
+  min-width: 62px;
+  max-width: 110px;
   overflow: hidden;
+  text-overflow: ellipsis;
+  color: #8f8f8f;
+  font-size: 12px;
 }
 
+#vomnibar li .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+#vomnibar li .title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A long title leaves the address at least a third of the row. */
 #vomnibar li .url {
-  white-space: nowrap;
-  color: #999999;
+  flex: 1 0 33%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #8f8f8f;
+  font-size: 12px;
+  text-align: right;
+}
+
+#vomnibar li .insert-text {
+  margin-left: auto;
+  color: #8f8f8f;
 }
 
 #vomnibar li .match {
-  color: #9859bd;
+  color: #ffffff;
   font-weight: 700;
 }
 
-#vomnibar li em,
-#vomnibar li .title {
-  margin-left: 2px;
-}
-
-#vomnibar li em {
-  font-style: italic;
-  color: #a8a8a8;
+#vomnibar li .relevancy {
+  font: 11px monospace;
 }
 
 #vomnibar li.selected {
-  background-color: #151515;
-  box-shadow: inset 2px 0 #815297;
-}
-
-#vomnibar li.selected .top-half {
+  background: #1c1c1c;
+  box-shadow: inset 0 0 0 1px #9a9a9a;
   color: #ffffff;
 }
 
+#vomnibar li.selected .source,
 #vomnibar li.selected .url {
-  color: #c2c2c2;
-}
-
-#vomnibar li .no-insert-text {
-  display: none;
+  color: #c4c4c4;
 }
