@@ -1,13 +1,15 @@
 /* Settings-page layout. The toolbar popup keeps the shared styles in options.css. */
 body.options-page {
-  --settings-bg: #111113;
-  --settings-surface: #19191d;
-  --settings-control: #111114;
-  --settings-border: #303036;
-  --settings-text: #eeedf2;
-  --settings-muted: #a2a0ad;
-  --settings-accent: #c494e9;
-  --settings-focus: #9d64c7;
+  --settings-bg: #000;
+  --settings-surface: #121212;
+  --settings-control: #1c1c1c;
+  --settings-border: #3a393a;
+  --settings-text: #e6e6e6;
+  --settings-muted: #999;
+  --settings-accent: #d0d0d0;
+  /* vimium.css gives every link on the page this colour, visited ones too. */
+  --vimium-link-color: var(--settings-accent);
+  --settings-focus: #9a9a9a;
   background: var(--settings-bg);
   color: var(--settings-text);
   font: 14px/1.5 Inter, system-ui, sans-serif;
@@ -23,11 +25,15 @@ body.options-page {
 .options-page a,
 .options-page a:visited {
   color: var(--settings-accent);
-  text-decoration: none;
 }
 
 .options-page a:hover {
-  text-decoration: underline;
+  color: #fff;
+}
+
+.options-page :is(button, input, select, textarea, .secondary-button),
+.options-page ::file-selector-button {
+  border-radius: 0;
 }
 
 .options-page :focus-visible {
@@ -37,12 +43,12 @@ body.options-page {
 
 .options-page #wrapper {
   display: grid;
-  grid-template-columns: 208px minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: 220px minmax(0, 780px);
+  gap: 56px;
   width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 0 40px;
+  max-width: none;
+  margin: 0;
+  padding: 0 48px;
 }
 
 .settings-sidebar {
@@ -52,76 +58,43 @@ body.options-page {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: 38px 22px 112px 0;
-  border-right: 1px solid #25252b;
+  padding: 40px 0 88px;
 }
 
-.options-page .settings-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--settings-text);
-  margin-bottom: 36px;
+.options-page .settings-brand:any-link {
+  margin-bottom: 20px;
+  padding: 0 12px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
   text-decoration: none;
 }
 
-.settings-brand img {
-  flex: 0 0 auto;
-}
-.settings-brand strong {
-  display: block;
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -.5px;
-}
-.settings-brand small {
-  display: block;
-  margin-top: 1px;
-  color: var(--settings-muted);
-  font-size: 12px;
-}
 .settings-nav {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 2px;
 }
 
-.options-page .settings-nav a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 42px;
-  padding: 10px 12px;
-  border-radius: 7px;
-  color: #aaa8b5;
-  font-size: 13px;
-  font-weight: 500;
+.options-page .settings-nav a:any-link {
+  padding: 8px 12px;
+  color: #b5b5b5;
   text-decoration: none;
 }
 
-.settings-nav svg {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .options-page .settings-nav a:hover {
-  background: #1c1c21;
-  color: #eeedf2;
+  background: #121212;
+  color: #fff;
 }
 .options-page .settings-nav a[aria-current="location"] {
-  color: #dab3f7;
-  background: #2a1e34;
+  background: #303030;
+  color: #fff;
 }
 .options-page .command-reference {
   margin-top: auto;
   padding: 24px 12px 0;
-  font-size: 12px;
+  font-size: 13px;
+  text-decoration: none;
 }
 .command-reference span {
   margin-left: 5px;
@@ -137,45 +110,28 @@ body.options-page {
   border: 0;
   font: inherit;
 }
-.options-page .page-heading {
-  margin-bottom: 38px;
-}
-.eyebrow {
-  color: #918b9c;
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: 1.8px;
-}
-.options-page h1 {
-  margin: 6px 0 5px;
-  font-size: 32px;
-  line-height: 1.25;
-  font-weight: 650;
-  letter-spacing: -1px;
-}
-.page-heading p {
-  margin: 0;
-  color: var(--settings-muted);
-  font-size: 14px;
-}
 .settings-section {
-  scroll-margin-top: 32px;
-  margin-bottom: 38px;
+  scroll-margin-top: 36px;
+  margin-bottom: 56px;
+}
+/* Room for the last section to reach the top too, or the menu would mark the one before it. */
+.settings-section:last-child {
+  min-height: calc(100vh - 136px);
+  margin-bottom: 0;
 }
 .options-page .section-heading {
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 .options-page h2 {
-  margin: 0 0 4px;
-  font-size: 19px;
-  line-height: 1.4;
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 26px;
+  line-height: 1.2;
   font-weight: 600;
-  letter-spacing: -.3px;
 }
 .section-heading p {
   margin: 0;
   color: var(--settings-muted);
-  font-size: 13px;
 }
 .options-page h3 {
   margin: 0;
@@ -184,29 +140,28 @@ body.options-page {
 }
 .settings-card {
   min-width: 0;
-  margin-bottom: 14px;
-  padding: 24px;
+  margin-bottom: 6px;
+  padding: 18px;
   background: var(--settings-surface);
-  border: 1px solid var(--settings-border);
-  border-radius: 11px;
 }
 .settings-card > :last-child {
   margin-bottom: 0;
 }
+/* Each setting is a block of its own. */
 .settings-card.row-card {
-  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  background: none;
 }
 .setting-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  min-height: 83px;
-  padding: 19px 0;
-  border-bottom: 1px solid #2a2a30;
-}
-.setting-row:last-child {
-  border-bottom: 0;
+  padding: 15px 18px;
+  background: var(--settings-surface);
 }
 .field-copy {
   display: block;
@@ -214,25 +169,28 @@ body.options-page {
 }
 .field-copy strong {
   display: block;
-  font-size: 14px;
-  font-weight: 550;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
 }
 .field-copy > span {
   display: block;
-  margin-top: 4px;
+  margin-top: 3px;
   color: var(--settings-muted);
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.5;
 }
 .field-description {
   margin: 7px 0 14px;
   color: var(--settings-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.65;
 }
 .field-label {
   display: block;
-  font-weight: 550;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
 }
 .field-heading {
   display: flex;
@@ -241,12 +199,13 @@ body.options-page {
   gap: 20px;
 }
 .field-heading > label {
-  font-size: 14px;
-  font-weight: 550;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
 }
 .field-heading > a,
 .subtle {
-  font-size: 12px;
+  font-size: 13px;
 }
 .subtle {
   color: var(--settings-muted);
@@ -257,8 +216,7 @@ body.options-page {
 .options-page textarea {
   color: var(--settings-text);
   background: var(--settings-control);
-  border: 1px solid #37363e;
-  border-radius: 6px;
+  border: 1px solid #3a393a;
   padding: 10px 12px;
   font: 13px/1.6 ui-monospace, "SFMono-Regular", Consolas, monospace;
   outline: none;
@@ -268,10 +226,10 @@ body.options-page {
 .options-page input[type="number"]:focus,
 .options-page textarea:focus {
   border-color: var(--settings-focus);
-  box-shadow: 0 0 0 3px #9d64c71a;
+  box-shadow: 0 0 0 3px #9a9a9a33;
 }
 .options-page input::placeholder {
-  color: #777380;
+  color: #8f8f8f;
   opacity: 1;
 }
 .options-page textarea {
@@ -287,9 +245,34 @@ body.options-page {
   min-height: 240px;
 }
 .options-page input[type="checkbox"],
-.options-page input[type="radio"] {
-  accent-color: #9e56cb;
-  flex-shrink: 0;
+.segmented {
+  display: flex;
+  flex: none;
+  border: 1px solid var(--settings-border);
+}
+.segmented label {
+  position: relative;
+  padding: 5px 14px;
+  color: #b5b5b5;
+  white-space: nowrap;
+}
+.segmented label:has(:checked) {
+  background: #e6e6e6;
+  color: #000;
+}
+.segmented label:has(:focus-visible) {
+  outline: 2px solid var(--settings-focus);
+  outline-offset: 3px;
+}
+/* The radio button covers its label, unseen: it keeps the clicks and the arrow keys. */
+.options-page .segmented input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 .options-page input[type="radio"] {
   width: 16px;
@@ -301,14 +284,13 @@ body.options-page {
   appearance: none;
   position: relative;
   display: block;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 21px;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 22px;
   margin: 0;
   padding: 0;
-  background: #424049;
-  border: 1px solid #55515e;
-  border-radius: 12px;
+  background: #121212;
+  border: 1px solid #6b6b6b;
   cursor: pointer;
 }
 
@@ -317,26 +299,25 @@ body.options-page {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #d5d2db;
+  width: 14px;
+  height: 14px;
+  background: #a8a8a8;
   transition: transform .15s ease;
 }
 .options-page input.switch:checked {
-  background: #7435a1;
-  border-color: #9b5cc7;
+  background: #e6e6e6;
+  border-color: #e6e6e6;
 }
 .options-page input.switch:checked::after {
-  transform: translateX(15px);
-  background: #fff;
+  transform: translateX(16px);
+  background: #000;
 }
 .number-control {
   display: flex;
   align-items: center;
   gap: 9px;
   color: var(--settings-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .range-control {
   display: flex;
@@ -348,64 +329,36 @@ body.options-page {
   flex: 1;
   min-width: 0;
   margin: 0;
-  accent-color: #9e56cb;
+  accent-color: #c4c4c4;
 }
 .range-control output {
   min-width: 38px;
   color: var(--settings-muted);
-  font-size: 12px;
+  font-size: 13px;
   text-align: right;
 }
 .options-page select {
+  appearance: none;
   flex: none;
-  min-width: 76px;
-  padding: 7px 9px;
-  color: var(--settings-text);
-  background: var(--settings-control);
-  border: 1px solid #37363e;
-  border-radius: 6px;
+  width: 72px;
+  height: 34px;
+  padding: 0 10px;
+  color: #fff;
+  background: var(--settings-control)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='white' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  border: 1px solid var(--settings-border);
   font: inherit;
-  font-size: 13px;
   outline: none;
 }
 .options-page select:focus {
   border-color: var(--settings-focus);
-  box-shadow: 0 0 0 3px #9d64c71a;
+  box-shadow: 0 0 0 3px #9a9a9a33;
 }
 .options-page input[name="scrollStepSize"] {
   width: 80px;
   margin: 0;
   padding: 7px 9px;
-}
-
-.options-page .setting-choices {
-  display: block;
-  min-width: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
-}
-.setting-choices legend {
-  padding: 0;
-  font-weight: 600;
-}
-.choice-row {
-  display: flex;
-  gap: 13px;
-  align-items: flex-start;
-  padding: 13px 0;
-  cursor: pointer;
-}
-.choice-row strong {
-  display: block;
-  font-weight: 500;
-  font-size: 13px;
-}
-.choice-row small {
-  display: block;
-  margin-top: 3px;
-  color: var(--settings-muted);
-  font-size: 12px;
 }
 
 .shortcut-controls {
@@ -421,26 +374,25 @@ body.options-page {
 .options-page kbd {
   display: inline-block;
   padding: 1px 5px;
-  background: #25232b;
-  border: 1px solid #3b3743;
-  border-radius: 4px;
-  font: 11px/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace;
-  color: #d6cfdf;
+  background: #1c1c1c;
+  border: 1px solid #3a393a;
+  font: 12px/18px ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color: #fff;
 }
 .options-page code {
-  color: #cbc3d4;
-  font-size: 12px;
+  color: #d0d0d0;
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 .options-page .field-help {
   margin: 15px 0 0;
   color: var(--settings-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .field-help summary {
   width: fit-content;
   cursor: pointer;
-  color: #bcb4c6;
+  color: #d0d0d0;
 }
 .field-help[open] summary {
   margin-bottom: 12px;
@@ -453,12 +405,10 @@ body.options-page {
   overflow-x: auto;
   margin: 10px 0 0;
   padding: 12px 15px;
-  background: #141317;
-  color: #b8afc2;
+  background: #000;
+  color: #b5b5b5;
   border: 0;
-  border-left: 2px solid #503460;
-  border-radius: 4px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -471,12 +421,11 @@ body.options-page {
   gap: 6px;
   min-height: 34px;
   padding: 7px 12px;
-  border: 1px solid #45414c;
-  border-radius: 6px;
-  background: #242229;
-  color: #e0dbe6;
+  border: 1px solid #3a393a;
+  background: #1c1c1c;
+  color: #fff;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   text-shadow: none;
   box-shadow: none;
@@ -485,9 +434,9 @@ body.options-page {
 }
 .options-page button:hover,
 .options-page .secondary-button:hover {
-  background: #302a37;
-  border-color: #6b527e;
-  color: #f2e9f9;
+  background: #303030;
+  border-color: #9a9a9a;
+  color: #fff;
   text-decoration: none;
 }
 .options-page button:focus-visible,
@@ -496,15 +445,14 @@ body.options-page {
   outline-offset: 3px;
 }
 .options-page button:disabled {
-  background: #232126;
-  border-color: #353139;
-  color: #79717f;
+  background: #121212;
+  border-color: #2a2a2a;
+  color: #8f8f8f;
   cursor: default;
 }
 .options-page #exclusion-scroll-box {
   overflow: auto;
   max-height: 330px;
-  border-radius: 0;
 }
 .options-page #exclusion-rules {
   border-collapse: separate;
@@ -513,7 +461,7 @@ body.options-page {
 .options-page #exclusion-rules th {
   padding: 0 8px 3px 0;
   color: var(--settings-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   text-align: left;
 }
@@ -534,7 +482,7 @@ body.options-page {
   padding: 0;
 }
 .options-page #exclusion-rules input {
-  font-size: 12px;
+  font-size: 13px;
   padding: 8px 10px;
 }
 .options-page #exclusion-rules .remove {
@@ -544,15 +492,14 @@ body.options-page {
   padding: 0;
   background: transparent;
   border: 0;
-  border-radius: 5px;
   font-size: 21px;
   line-height: 1;
-  color: #8e8599;
+  color: #b5b5b5;
   cursor: pointer;
 }
 .options-page #exclusion-rules .remove:hover {
-  background: #33212a;
-  color: #ecabbf;
+  background: #303030;
+  color: #fff;
 }
 .exclusion-actions {
   display: flex;
@@ -590,7 +537,7 @@ body.options-page {
 }
 .options-page .reset-link {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   text-align: left;
   white-space: nowrap;
 }
@@ -601,26 +548,25 @@ body.options-page {
   gap: 17px;
   margin: 19px 0 22px;
   padding: 23px 18px;
-  border: 1px solid #302a36;
-  border-radius: 8px;
-  background: #131216;
+  border: 1px solid #242324;
+  background: #000;
 }
 .preview-caption {
-  color: #89818f;
-  font-size: 9px;
+  color: #8f8f8f;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
 }
 .preview-link {
   position: relative;
-  color: #d0c6db;
+  color: #d0d0d0;
   font-size: 15px;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .preview-link > span:last-child {
   margin-left: 4px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .preview-badge {
   position: absolute;
@@ -639,8 +585,8 @@ body.options-page {
   color: var(--preview-hint-typed, #d4ac3a);
 }
 .preview-description {
-  color: #89818f;
-  font-size: 11px;
+  color: #8f8f8f;
+  font-size: 12px;
 }
 .color-settings {
   display: grid;
@@ -650,7 +596,7 @@ body.options-page {
 .color-setting > label {
   display: block;
   margin-bottom: 9px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .color-control {
   display: flex;
@@ -663,9 +609,8 @@ body.options-page {
   width: 34px;
   height: 30px;
   padding: 2px;
-  border: 1px solid #4b4254;
-  border-radius: 5px;
-  background: #211d26;
+  border: 1px solid #3a393a;
+  background: #1c1c1c;
   cursor: pointer;
 }
 .options-page input[type="color"]::-webkit-color-swatch-wrapper {
@@ -673,10 +618,9 @@ body.options-page {
 }
 .options-page input[type="color"]::-webkit-color-swatch {
   border: 0;
-  border-radius: 2px;
 }
 .color-control code {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: -.2px;
 }
 .color-control .reset-link {
@@ -684,12 +628,12 @@ body.options-page {
 }
 .options-page .color-note {
   margin: 18px 0 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .options-page .validation-message {
   margin-top: 8px;
   color: #f4a6a6;
-  font-size: 12px;
+  font-size: 13px;
 }
 .compact-field .validation-message {
   grid-column: 1 / -1;
@@ -702,17 +646,16 @@ body.options-page {
   max-width: 230px;
   width: 45%;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--settings-muted);
 }
 .options-page #upload-backup::file-selector-button {
   margin-right: 9px;
   padding: 7px 11px;
-  border: 1px solid #45414c;
-  border-radius: 6px;
-  background: #242229;
-  color: #e0dbe6;
+  border: 1px solid #3a393a;
+  background: #1c1c1c;
+  color: #fff;
   font: inherit;
   cursor: pointer;
 }
@@ -720,28 +663,28 @@ body.options-page {
 .options-page footer {
   z-index: 30;
   padding: 0;
-  background: #151417f5;
-  border-top: 1px solid #343039;
-  backdrop-filter: blur(12px);
+  background: #000;
+  border-top: 1px solid #242324;
 }
 .options-page #footer-content {
   width: 100%;
-  max-width: 1320px;
-  min-height: 76px;
-  margin: 0 auto;
-  padding: 15px 40px;
-  gap: 20px;
+  max-width: none;
+  margin: 0;
+  padding: 14px 40px;
+  gap: 16px;
 }
+/* The keys on the left; the status beside the button on the right. */
 .options-page #footer-help-text {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: #d5cedd;
-  font-size: 12px;
+  display: contents;
 }
+.options-page .footer-shortcuts {
+  order: -1;
+  margin-right: auto;
+}
+#save-status,
 .footer-shortcuts {
-  color: #918998;
-  font-size: 11px;
+  color: var(--settings-muted);
+  font-size: 13px;
 }
 .footer-shortcuts > span {
   margin: 0 5px;
@@ -750,25 +693,25 @@ body.options-page {
   border: 0;
   padding: 0;
   background: none;
-  color: #b6aabe;
+  color: #b5b5b5;
   font: inherit;
 }
 .options-page #save {
-  min-width: 138px;
-  min-height: 38px;
-  padding: 8px 18px;
-  border: 1px solid #a26cc4;
-  background: #6e3294;
-  color: #fff;
+  min-height: 36px;
+  padding: 0 16px;
+  border-color: #e6e6e6;
+  background: #e6e6e6;
+  color: #000;
+  font-size: 14px;
   font-weight: 600;
 }
 .options-page #save:hover:not(:disabled) {
-  background: #7d40a3;
+  background: #fff;
 }
 .options-page #save:disabled {
-  border-color: #423747;
-  background: #29232d;
-  color: #a093aa;
+  border-color: var(--settings-border);
+  background: #1c1c1c;
+  color: #8f8f8f;
 }
 .sr-only {
   position: absolute;
@@ -788,8 +731,7 @@ body.options-page {
   left: 10px;
   padding: 10px 16px;
   transform: translateY(-200%);
-  border-radius: 5px;
-  background: #2a1e34;
+  background: #303030;
 }
 .skip-link:focus {
   transform: translateY(0);
@@ -800,9 +742,6 @@ body.options-page {
     padding: 0 28px;
     grid-template-columns: 180px minmax(0, 1fr);
     gap: 30px;
-  }
-  .settings-sidebar {
-    padding-right: 16px;
   }
   .shortcut-row {
     align-items: flex-start;
@@ -841,21 +780,11 @@ body.options-page {
     height: auto;
     padding: 18px 0 10px;
     background: var(--settings-bg);
-    border-right: 0;
-    border-bottom: 1px solid #2c2831;
+    border-bottom: 1px solid #242324;
   }
-  .settings-brand {
-    margin-bottom: 17px !important;
-  }
-  .settings-brand img {
-    width: 28px;
-    height: 28px;
-  }
-  .settings-brand strong {
+  .options-page .settings-brand:any-link {
+    margin-bottom: 14px;
     font-size: 17px;
-  }
-  .settings-brand small {
-    display: none;
   }
   .settings-nav {
     flex-direction: row;
@@ -864,17 +793,10 @@ body.options-page {
     padding: 0 0 3px;
     scrollbar-width: thin;
   }
-  .options-page .settings-nav a {
+  .options-page .settings-nav a:any-link {
     flex: 0 0 auto;
-    min-height: 34px;
-    gap: 7px;
     padding: 7px 10px;
-    font-size: 12px;
-  }
-  .settings-nav svg {
-    width: 15px;
-    height: 15px;
-    flex-basis: 15px;
+    font-size: 13px;
   }
   .command-reference {
     display: none;
@@ -882,21 +804,12 @@ body.options-page {
   .settings-main {
     padding-top: 28px;
   }
-  .options-page .page-heading {
-    margin-bottom: 30px;
-  }
-  .options-page h1 {
-    font-size: 28px;
-  }
   .settings-section {
     scroll-margin-top: 130px;
     margin-bottom: 30px;
   }
-  .settings-card {
-    padding: 20px;
-  }
-  .settings-card.row-card {
-    padding: 0 20px;
+  .options-page h2 {
+    font-size: 22px;
   }
   .options-page #footer-content {
     padding: 13px 22px;
@@ -907,21 +820,13 @@ body.options-page {
   .options-page #wrapper {
     padding: 0 15px;
   }
-  .settings-card {
-    padding: 17px;
-    border-radius: 9px;
-  }
-  .settings-card.row-card {
-    padding: 0 17px;
-  }
   .setting-row {
     gap: 16px;
+    padding: 14px;
   }
-  .field-copy strong {
-    font-size: 13px;
-  }
-  .field-copy > span {
-    font-size: 11px;
+  .setting-row:has(.segmented) {
+    flex-direction: column;
+    align-items: flex-start;
   }
   .compact-field {
     width: 100%;
@@ -963,8 +868,11 @@ body.options-page {
     min-width: 114px;
     padding: 8px 12px;
   }
-  .footer-shortcuts {
-    font-size: 10px;
+  .options-page .footer-shortcuts {
+    display: none;
+  }
+  #save-status {
+    margin-right: auto;
   }
 }
 

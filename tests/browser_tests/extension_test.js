@@ -891,6 +891,10 @@ try {
         await options.bringToFront();
         await options.click('.settings-nav a[href="#backup"]');
         await pause(100);
+        assert(
+          await options.$eval(".settings-nav [aria-current]", (el) => el.hash) === "#backup",
+          `The menu marks another section than the one clicked at ${width}px`,
+        );
         const size = await options.evaluate(() => ({
           width: innerWidth,
           page: document.documentElement.scrollWidth,

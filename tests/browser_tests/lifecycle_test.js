@@ -105,11 +105,6 @@ try {
       document.querySelector("[name=linkHintColor]")?.value === "#68039b"
     );
     pass("Firefox options load saved settings");
-    await options.waitForFunction(() => {
-      const logo = document.querySelector(".settings-brand img");
-      return logo?.complete && logo.naturalWidth > 0;
-    }, { timeout: 2000 });
-    pass("Firefox settings logo loads from the packaged assets");
 
     await page.bringToFront();
     const preview = await options.evaluate(async (url) => {
