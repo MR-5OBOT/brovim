@@ -46,19 +46,12 @@ function render() {
     row.id = `browser-page-${page.id}`;
     row.dataset.id = page.id;
     row.setAttribute("role", "option");
-    const top = document.createElement("div");
-    top.className = "top-half";
-    const title = document.createElement("span");
-    title.className = "title";
-    title.textContent = page.title;
-    top.append(title);
-    const bottom = document.createElement("div");
-    bottom.className = "bottom-half";
-    const url = document.createElement("span");
-    url.className = "url";
-    url.textContent = page.url;
-    bottom.append(url);
-    row.append(top, bottom);
+    for (const className of ["title", "url"]) {
+      const span = document.createElement("span");
+      span.className = className;
+      span.textContent = page[className];
+      row.append(span);
+    }
     row.addEventListener("click", () => open(index));
     list.append(row);
   }

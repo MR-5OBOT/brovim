@@ -1,5 +1,4 @@
 html {
-  color-scheme: dark;
   background: transparent;
 }
 body {
@@ -15,13 +14,16 @@ body.standalone {
 }
 #vomnibar ul {
   display: block;
-  /* 3 rows of 66px; the rest scrolls. */
-  max-height: min(198px, max(0px, calc(50vh - 80px)));
+  /* 3 rows of 32px; the rest scrolls. */
+  max-height: min(96px, max(0px, calc(50vh - 80px)));
   /* The page behind stays put when the list reaches its end. */
   overscroll-behavior: contain;
 }
-#vomnibar li {
-  cursor: pointer;
+#vomnibar ul::-webkit-scrollbar {
+  width: 4px;
+}
+#vomnibar ul::-webkit-scrollbar-thumb {
+  background: #8a8a8a;
 }
 #status {
   padding: 0 16px;
