@@ -1,6 +1,7 @@
 import "../lib/utils.js";
 import "../lib/settings.js";
 import { orderTabSwitcherCards, tabSwitcherGrid } from "../lib/tab_switcher.js";
+import { createImage, hostname, letterTile } from "./tab_preview.js";
 import * as UIComponentMessenger from "./ui_component_messenger.js";
 
 // Keyboard-only tab switcher: a fixed MRU list for each gesture, shown as one grid of cards: pins and
@@ -12,8 +13,6 @@ import * as UIComponentMessenger from "./ui_component_messenger.js";
 const panel = document.getElementById("panel");
 const grid = document.getElementById("tab-switcher");
 const pageIndicator = document.getElementById("page-indicator");
-// Letter tile colors.
-const hues = [350, 24, 40, 142, 172, 205, 235, 265];
 
 let allTabs = []; // Eligible tabs in this window, in switcher order: the current tab first.
 let tabs = []; // The visual order, fixed for this gesture, with pins in the leading cells.
@@ -248,43 +247,6 @@ function createCard(tab, index) {
   card.append(thumb, title, site);
   cardsById.set(tab.id, { card, url: tab.url, title: tab.title, screenshot: tab.screenshot });
   return card;
-}
-
-function createImage(src) {
-  const img = document.createElement("img");
-  img.src = src;
-  img.alt = "";
-  img.draggable = false;
-  img.decoding = "async";
-  return img;
-}
-
-function letterTile(tab, host) {
-  const tile = document.createElement("div");
-  tile.className = "letter-tile";
-  let hash = 0;
-  for (const char of host || tab.url || tab.title) hash = (hash * 31 + char.codePointAt(0)) | 0;
-  tile.style.setProperty("--hue", hues[Math.abs(hash) % hues.length]);
-  tile.textContent = firstLetter(host.replace(/^www\./, "")) || firstLetter(tab.title.trim()) ||
-    "?";
-  return tile;
-}
-
-// The first character as the reader sees it, such as a whole emoji.
-const segmenter = Intl.Segmenter ? new Intl.Segmenter() : null;
-function firstLetter(text) {
-  const first = segmenter
-    ? segmenter.segment(text)[Symbol.iterator]().next().value?.segment
-    : Array.from(text)[0];
-  return first?.toUpperCase() ?? "";
-}
-
-function hostname(url) {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return "";
-  }
 }
 
 function select(index) {

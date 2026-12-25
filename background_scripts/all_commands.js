@@ -380,6 +380,14 @@ const allCommands = [
   },
 
   {
+    name: "moveTabToWindow",
+    desc: "Send tab to another window",
+    group: "tabs",
+    background: true,
+    noRepeat: true,
+  },
+
+  {
     name: "setZoom",
     desc: "Set zoom",
     group: "tabs",

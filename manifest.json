@@ -142,6 +142,7 @@
         "pages/browser_pages.html",
         "pages/vomnibar_page.html",
         "pages/tab_switcher_page.html",
+        "pages/send_tab_page.html",
         "content_scripts/vimium.css",
         "pages/hud_page.html",
         "pages/help_dialog_page.html",

@@ -398,12 +398,16 @@ const messageHandlers = {
     Vomnibar.activateBrowserPages(request.targetTabId);
     return true;
   },
+  openSendTab({ windows, canCreate }) {
+    Vomnibar.activateSendTab({ windows, canCreate });
+  },
   async recoverPageFocus() {
     HintCoordinator.exit({ isSuccess: false });
     const visibleUi = [
       HelpDialog.helpUI,
       Vomnibar.vomnibarUI,
       Vomnibar.browserPagesUI,
+      Vomnibar.sendTabUI,
       TabSwitcher.tabSwitcherUI,
     ]
       .filter((ui) => ui?.showing);
@@ -631,6 +635,7 @@ let dropFramesTimer = null;
 const brovimFrames = () => [
   Vomnibar.vomnibarUI,
   Vomnibar.browserPagesUI,
+  Vomnibar.sendTabUI,
   HelpDialog.helpUI,
   HUD.hudUI,
   TabSwitcher.tabSwitcherUI,

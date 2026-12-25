@@ -22,6 +22,7 @@ import { ensureContentScripts } from "./content_script_bootstrap.js";
 import { initializeInternalPages } from "./internal_pages.js";
 import { initializeBrowserPages, openBrowserPages } from "./browser_pages.js";
 import { getTabSwitcherData, isSleeping, switchToPreviousRecentTab } from "./recent_tabs.js";
+import { sendTab, sendTabTo } from "./send_tab.js";
 import {
   captureThumbnail,
   findThumbnails,
@@ -399,6 +400,7 @@ const BackgroundCommands = {
   },
   moveTabLeft: moveTab,
   moveTabRight: moveTab,
+  moveTabToWindow: ({ tab }) => sendTab(tab),
   // Alt+1..9: count is the tab's position; past the last tab, nothing happens.
   async selectTab({ count, tab }) {
     const target = (await windowTabs(tab))[count - 1];
@@ -625,6 +627,7 @@ const sendRequestHandlers = {
   },
 
   selectSpecificTab,
+  sendTabToWindow: ({ tab, windowId }) => sendTabTo(tab, windowId),
   focusPage: ({ tab }) => focusPage(tab),
   async quickSwitchTab({ tab, cycle }) {
     // A busy page can report its tap after the background already switched away from it.

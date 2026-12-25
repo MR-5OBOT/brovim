@@ -53,6 +53,7 @@ settings and `t` command have been removed. Use `Alt+Q` for tab switching; `J`, 
 | `Alt+X` `X`     | Close any tab (browser shortcut) / restore closed tab           |
 | `<a-1>`…`<a-9>` | Go to tab 1–9 (page key)                                        |
 | `<<` `>>`       | Move the tab left / right                                       |
+| `W`             | Send the tab to another or a new window (not in private ones)   |
 | `<a-p>` `<a-m>` | Pin / mute the tab                                              |
 | `H` `L`         | History back / forward                                          |
 | `r` `R`         | Reload / hard reload                                            |

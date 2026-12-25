@@ -426,6 +426,7 @@ const defaultKeyMappings = {
   "<a-9>": "selectTab count=9",
   "<<": "moveTabLeft",
   ">>": "moveTabRight",
+  "W": "moveTabToWindow",
   "X": "restoreTab",
   "<a-p>": "togglePinTab",
   "<a-m>": "toggleMuteTab",

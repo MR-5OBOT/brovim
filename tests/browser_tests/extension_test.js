@@ -4376,6 +4376,92 @@ try {
     }
   });
 
+  await check("W sends the tab to a new window, or to the one picked", async () => {
+    await fresh("/?title=Traveller");
+    const id = await tabId();
+    const home = await worker.evaluate(async (id) => (await chrome.tabs.get(id)).windowId, id);
+    const place = () =>
+      worker.evaluate(async (id) => {
+        const { windowId, active, pinned } = await chrome.tabs.get(id);
+        return { windowId, active, pinned };
+      }, id);
+    // Other checks' windows would be offered too.
+    await worker.evaluate(async (home) => {
+      for (const { id } of await chrome.windows.getAll()) {
+        if (id !== home) await chrome.windows.remove(id);
+      }
+    }, home);
+    await worker.evaluate((id) => chrome.tabs.update(id, { pinned: true }), id);
+    await page.evaluate(() => globalThis.stillTheSamePage = true);
+
+    // No other window: straight to a new one, without asking.
+    await key(["W"]);
+    await eventually(async () => (await place()).windowId !== home, "W opened no new window");
+    const created = (await place()).windowId;
+    await eventually(async () => (await place()).pinned, "The tab lost its pin");
+    assert(await page.evaluate(() => globalThis.stillTheSamePage), "The page reloaded");
+
+    // Another window: the picker. Alone in its window, the tab isn't offered a new one.
+    const picker = async () => {
+      await key(["W"]);
+      await ui("send-tab-frame");
+      const frame = page.frames().find((f) => f.url().includes("/pages/send_tab_page.html"));
+      await frame.waitForFunction(() => document.activeElement?.className === "card");
+      return frame;
+    };
+    let frame = await picker();
+    const keysShown = (frame) => frame.$$eval(".card", (all) => all.map((c) => c.dataset.key));
+    assert((await keysShown(frame)).join() === "1", `Alone: ${await keysShown(frame)}`);
+    await key(["Escape"]);
+    await noUi("send-tab-frame");
+    assert((await place()).windowId === created, "Escape moved the tab");
+    frame = await picker();
+    await key(["Enter"]);
+    await eventually(async () => (await place()).windowId === home, "Enter didn't send the tab");
+    await noUi("send-tab-frame");
+    await eventually(async () => (await place()).active, "The sent tab isn't in front");
+
+    // Its last window closed with it. Open another, and pick a new window by its key.
+    const other = await worker.evaluate(
+      async (url) => (await chrome.windows.create({ url, focused: false })).id,
+      `${origin}/?title=Other%20window`,
+    );
+    await page.bringToFront();
+    await pause(300);
+    frame = await picker();
+    assert((await keysShown(frame)).join() === "1,n", `Offered: ${await keysShown(frame)}`);
+    await key(["ArrowRight"]);
+    assert(
+      await frame.evaluate(() => document.activeElement.dataset.key) === "n",
+      "The arrow key didn't move the selection",
+    );
+    // Tab wraps around the cards too, and never leaves for the page behind.
+    const selected = () =>
+      frame.evaluate(() => document.hasFocus() && document.activeElement.dataset.key);
+    for (const [press, card] of [["Tab", "1"], ["Tab", "n"], ["Tab", "1"], ["Shift+Tab", "n"]]) {
+      await key([press]);
+      assert(await selected() === card, `${press} went to ${await selected()}, not ${card}`);
+    }
+    await key(["n"]);
+    await eventually(
+      async () => ![home, other].includes((await place()).windowId),
+      "N opened no new window",
+    );
+    // Put things back for the checks that follow.
+    await worker.evaluate(
+      async (id, home, other) => {
+        await chrome.tabs.update(id, { pinned: false });
+        await chrome.tabs.move(id, { windowId: home, index: -1 });
+        await chrome.tabs.update(id, { active: true });
+        await chrome.windows.remove(other);
+      },
+      id,
+      home,
+      other,
+    );
+    await page.bringToFront();
+  });
+
   await check(
     "extension replacement restores existing website tabs without a refresh",
     async () => {

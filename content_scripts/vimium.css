@@ -215,7 +215,8 @@ iframe.vimium-hud-frame {
 }
 
 iframe.vomnibar-frame,
-iframe.browser-pages-frame {
+iframe.browser-pages-frame,
+iframe.send-tab-frame {
   background-color: transparent;
   padding: 0px;
   overflow: hidden;
@@ -233,7 +234,8 @@ iframe.browser-pages-frame {
 }
 
 iframe.vomnibar-frame.vimium-ui-component-visible,
-iframe.browser-pages-frame.vimium-ui-component-visible {
+iframe.browser-pages-frame.vimium-ui-component-visible,
+iframe.send-tab-frame.vimium-ui-component-visible {
   animation: vimium-fade-in 0.12s ease-out;
 }
 

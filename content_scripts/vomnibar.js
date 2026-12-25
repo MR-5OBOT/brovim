@@ -70,6 +70,26 @@ const Vomnibar = {
     });
   },
 
+  // The picker for W: which window gets this tab. See background_scripts/send_tab.js.
+  // - options: the windows to show, and whether to offer a new one.
+  activateSendTab(options) {
+    HelpDialog.abort();
+    if (this.sendTabUI?.detached) this.sendTabUI = null;
+    if (!this.sendTabUI) {
+      this.sendTabUI = new UIComponent();
+      // The choice goes through this script: in Firefox, the frame's own messages don't name its tab.
+      this.sendTabUI.load("pages/send_tab_page.html", "send-tab-frame", ({ data }) => {
+        if (data.name !== "send") return;
+        chrome.runtime.sendMessage({ handler: "sendTabToWindow", windowId: data.windowId });
+      }, { early: true });
+    }
+    this.sendTabUI.show({ ...options, name: "activate" }, {
+      sourceFrameId: 0,
+      focus: true,
+      restoreFocus: true,
+    });
+  },
+
   // Also run ahead of the first o, once the page has a moment: see vimium_frontend.js.
   init() {
     // Build the bar again if the page threw the last one away.
