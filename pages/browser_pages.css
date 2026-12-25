@@ -15,7 +15,10 @@ body.standalone {
 }
 #vomnibar ul {
   display: block;
-  max-height: min(400px, max(0px, calc(50vh - 80px)));
+  /* 3 rows of 66px; the rest scrolls. */
+  max-height: min(198px, max(0px, calc(50vh - 80px)));
+  /* The page behind stays put when the list reaches its end. */
+  overscroll-behavior: contain;
 }
 #vomnibar li {
   cursor: pointer;

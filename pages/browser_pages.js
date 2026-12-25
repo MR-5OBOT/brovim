@@ -137,7 +137,10 @@ document.addEventListener("keydown", (event) => {
 render();
 resolveReady();
 globalThis.addEventListener("focus", () => {
-  if (visible) input.focus({ preventScroll: true });
+  if (!visible) return;
+  input.focus({ preventScroll: true });
+  // A hidden frame can't scroll, so a reopened list is still where it was left.
+  highlight();
 });
 document.addEventListener("click", (event) => {
   if (!document.querySelector("#vomnibar").contains(event.target)) close();
