@@ -6,7 +6,6 @@
     <meta charset="UTF-8">
     <link rel="stylesheet" type="text/css" href="font.css">
     <link rel="stylesheet" type="text/css" href="../content_scripts/vimium.css" />
-    <link rel="stylesheet" type="text/css" href="./key_mappings.css" />
     <link rel="stylesheet" type="text/css" href="./help_dialog_page.css" />
 
     <script src="help_dialog_page.js" type="module"></script>
@@ -18,51 +17,45 @@
     <div id="container">
       <div id="dialog">
         <header>
-          <h1>
-            Bro<span class="vim">vim</span> Help
-            <span id="help-dialog-title"></span>
-          </h1>
-
-          <!-- These buttons are wrapped in a div so they vertically center more evenly. -->
-          <div>
-            <a id="options-page" href="#">Options</a>
-            <a id="close" href="#">&times;</a>
-          </div>
+          <h1>Brovim keys</h1>
+          <a id="options-page" href="#">Settings</a>
+          <button id="close" type="button" aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>
+          </button>
         </header>
-
-        <div class="divider"></div>
 
         <div id="commands-section">
           <div class="column">
-            <div></div>
-            <h2>Navigating the page</h2>
-            <div data-group="navigation"></div>
-
-            <div></div>
-            <h2>Navigating history</h2>
-            <div data-group="history"></div>
-
-            <div></div>
-            <h2>Using find</h2>
-            <div data-group="find"></div>
+            <section>
+              <h2>Page</h2>
+              <div data-group="navigation"></div>
+            </section>
           </div>
-
           <div class="column">
-            <div></div>
-            <h2>Using the Vomnibar</h2>
-            <div data-group="vomnibar"></div>
-
-            <div></div>
-            <h2>Manipulating tabs</h2>
-            <div data-group="tabs"></div>
-
-            <div></div>
-            <h2>Miscellaneous</h2>
-            <div data-group="misc"></div>
+            <section>
+              <h2>Command bar</h2>
+              <div data-group="vomnibar"></div>
+            </section>
+            <section>
+              <h2>Find</h2>
+              <div data-group="find"></div>
+            </section>
+            <section>
+              <h2>History</h2>
+              <div data-group="history"></div>
+            </section>
+          </div>
+          <div class="column">
+            <section>
+              <h2>Tabs</h2>
+              <div data-group="tabs"></div>
+            </section>
+            <section>
+              <h2>Other</h2>
+              <div data-group="misc"></div>
+            </section>
           </div>
         </div>
-
-
       </div>
     </div>
 
@@ -73,10 +66,6 @@
       </div>
     </template>
 
-    <template id="keys">
-      <div class="key-block">
-        <span class="key"></span><span class="comma">,</span>
-      </div>
-    </template>
+    <template id="keys"><kbd class="key"></kbd></template>
   </body>
 </html>
