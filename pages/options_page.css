@@ -10,7 +10,7 @@ body.options-page {
   --settings-focus: #9d64c7;
   background: var(--settings-bg);
   color: var(--settings-text);
-  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font: 14px/1.5 Inter, system-ui, sans-serif;
   color-scheme: dark;
 }
 

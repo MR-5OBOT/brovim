@@ -1,0 +1,9 @@
+/* Inter, the font of all Brovim's own pages. The file covers Latin text; other scripts use the
+   system's font. Link hints are drawn on the web page itself, and keep their own font. */
+@font-face {
+  font-family: Inter;
+  src: url("../resources/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  /* It loads from disk, and ahead of time in the overlays (ui_component_messenger.js). */
+  font-display: block;
+}

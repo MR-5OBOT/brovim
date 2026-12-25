@@ -28,6 +28,8 @@ export function unregister() {
 }
 
 export function init() {
+  // Before the overlay first shows, or its text would appear a moment after its box.
+  document.fonts?.load("16px Inter").catch(() => {});
   globalThis.addEventListener("message", registerPortWithOwnerPage);
   Utils.listenForFocusPageKey(() => chrome.runtime.sendMessage({ handler: "focusPage" }));
 }

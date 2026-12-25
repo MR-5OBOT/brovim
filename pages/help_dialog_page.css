@@ -1,7 +1,7 @@
 /* The help dialog uses the dark palette from vimium.css in both light and dark OS themes. */
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
 }
 
 #container {
