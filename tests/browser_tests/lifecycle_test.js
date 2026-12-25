@@ -178,11 +178,24 @@ try {
       document.querySelector("extensions-manager")?.shadowRoot
         .querySelector("extensions-detail-view")?.shadowRoot.querySelector("#allow-incognito")
     );
+    // The switch reloads Brovim. Without developer mode the browser would then turn it off, and
+    // sometimes keep it off after the restart.
+    await details.evaluate(() =>
+      chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true })
+    );
     await details.evaluate(() => {
       const row = document.querySelector("extensions-manager").shadowRoot
         .querySelector("extensions-detail-view").shadowRoot.querySelector("#allow-incognito");
       if (!row.checked) row.shadowRoot.querySelector("cr-toggle").click();
     });
+    await details.waitForFunction(
+      async (id) => {
+        const info = await chrome.developerPrivate.getExtensionInfo(id);
+        return info.state === "ENABLED" && info.incognitoAccess.isActive;
+      },
+      {},
+      id,
+    );
     await browser.close();
     browser = await puppeteer.launch(launchOptions);
     const options = track(await browser.newPage());
