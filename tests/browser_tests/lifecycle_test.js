@@ -9,6 +9,7 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const errors = [];
 let passed = 0;
 let browser;
+let testProfile;
 
 function assert(value, message) {
   if (!value) throw new Error(message);
@@ -162,12 +163,13 @@ try {
   } else {
     // A real profile incognito window is required: CDP's custom off-the-record contexts do not
     // load the profile's extensions. Restart the temporary profile to apply incognito access.
+    testProfile = await Deno.makeTempDir({ prefix: "brovim-lifecycle-profile-" });
     const launchOptions = {
       executablePath,
       headless: true,
       enableExtensions: true,
       args: [`--load-extension=${root}`, `--disable-extensions-except=${root}`],
-      userDataDir: await Deno.makeTempDir({ prefix: "brovim-lifecycle-profile-" }),
+      userDataDir: testProfile,
     };
     browser = await puppeteer.launch(launchOptions);
     const target = await browser.waitForTarget((target) => target.type() === "service_worker");
@@ -429,5 +431,6 @@ try {
 } finally {
   await browser?.close();
   await server.shutdown();
+  if (testProfile) await Deno.remove(testProfile, { recursive: true });
 }
 console.log(`Lifecycle checks: ${passed} passed`);
