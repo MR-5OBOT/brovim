@@ -2265,7 +2265,20 @@ try {
         ) === "Hop2",
         "Protected fallback chose the wrong tab",
       );
-      await openBrowserSwitcher(peers[2]);
+      // The tab can be active before its first paint or focus. Until then a repeat skips it.
+      const hopId = await tabId(peers[2]);
+      await eventually(
+        () =>
+          worker.evaluate(async (tabId) => {
+            const [state] = await chrome.scripting.executeScript({
+              target: { tabId },
+              func: () => TabSwitcher.seesShortcutKeys(),
+            });
+            return state.result;
+          }, hopId),
+        "Hop2 never became ready for the shortcut",
+      );
+      await openBrowserSwitcher(hopId);
       const iframe = await peers[2].waitForSelector(
         ":root >>> iframe.tab-switcher-frame.vimium-ui-component-visible",
       );
