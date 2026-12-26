@@ -226,6 +226,11 @@ class UIComponent {
     this.focusOptions = focusOptions;
     await this.postMessage(messageData);
     const host = this.shadowDOM.host;
+    // A page element in fullscreen (a video) would hide the component and keep the keyboard from it.
+    if (
+      this.focusOptions.focus && document.fullscreenElement &&
+      !document.fullscreenElement.contains(host)
+    ) await document.exitFullscreen().catch(() => {});
     if (host.popover === "manual" && host.isConnected) host.showPopover();
     this.setIframeVisible(true);
     if (this.focusOptions.focus) {

@@ -398,8 +398,20 @@ const messageHandlers = {
     Vomnibar.activateBrowserPages(request.targetTabId);
     return true;
   },
-  openSendTab({ windows, canCreate }) {
-    Vomnibar.activateSendTab({ windows, canCreate });
+  openSendTab({ windows, canCreate, profiles }) {
+    if (!DomUtils.canHostExtensionFrames()) {
+      // Sandboxed pages block the HUD frame too.
+      if (document.querySelector(".vimium-send-tab-notice")) return false;
+      const notice = DomUtils.createElement("div");
+      notice.className = "vimium-reset vimium-send-tab-notice";
+      notice.setAttribute("role", "status");
+      document.documentElement.appendChild(notice);
+      notice.textContent = "This page blocks the tab picker.";
+      setTimeout(() => notice.remove(), 2000);
+      return false;
+    }
+    Vomnibar.activateSendTab({ windows, canCreate, profiles });
+    return true;
   },
   async recoverPageFocus() {
     HintCoordinator.exit({ isSuccess: false });

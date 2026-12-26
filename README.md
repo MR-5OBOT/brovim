@@ -27,6 +27,10 @@ only in the profile stay, and the first run backs up the profile's settings to
 run `deno run -A helium/setup.js save` to copy them back into the file. Use `--profile <dir>` for a
 profile other than `~/.config/net.imput.helium/Default`.
 
+Run `deno run -A helium/setup.js profiles` once, then reload Brovim in each profile, to let `W` send
+tabs to your other Helium profiles too (Linux only). The page opens anew there, with that profile's
+logins, and the tab here closes unless it is pinned. Run it again if you move this folder.
+
 ## Key bindings
 
 Type `?` on any page to see all active bindings, including the assigned browser tab-switcher
@@ -53,7 +57,7 @@ settings and `t` command have been removed. Use `Alt+Q` for tab switching; `J`, 
 | `Alt+X` `X`     | Close any tab (browser shortcut) / restore closed tab           |
 | `<a-1>`…`<a-9>` | Go to tab 1–9 (page key)                                        |
 | `<<` `>>`       | Move the tab left / right                                       |
-| `W`             | Send the tab to another or a new window (not in private ones)   |
+| `W`             | Send the tab to another window or profile (not in private ones) |
 | `<a-p>` `<a-m>` | Pin / mute the tab                                              |
 | `H` `L`         | History back / forward                                          |
 | `r` `R`         | Reload / hard reload                                            |

@@ -182,6 +182,19 @@ iframe.vimium-help-dialog-frame {
   z-index: 2147483647;
 }
 
+div.vimium-reset.vimium-send-tab-notice {
+  position: fixed;
+  right: 10px;
+  bottom: 12px;
+  max-width: calc(100% - 40px);
+  padding: 8px 10px;
+  background: var(--vimium-background-color);
+  color: var(--vimium-background-text-color);
+  font: 14px/1.4 system-ui, sans-serif;
+  pointer-events: none;
+  filter: var(--brovim-reverse-filter, none);
+}
+
 iframe.vimium-hud-frame {
   background-color: transparent;
   padding: 0px;

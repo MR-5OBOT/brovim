@@ -4380,6 +4380,31 @@ try {
     }
   });
 
+  await check("W on a sandboxed page shows a notice and keeps the tab", async () => {
+    await fresh();
+    const other = await worker.evaluate(
+      async (url) => (await chrome.windows.create({ url, focused: false })).id,
+      `${origin}/?title=Other%20window`,
+    );
+    const sandboxed = await browser.newPage();
+    try {
+      await sandboxed.goto(`${origin}/sandboxed`);
+      await pause(300);
+      const windowId = () =>
+        worker.evaluate(async () =>
+          (await chrome.tabs.query({})).find((tab) => tab.url.endsWith("/sandboxed")).windowId
+        );
+      const before = await windowId();
+      await key(["W"], sandboxed);
+      await sandboxed.waitForSelector(".vimium-send-tab-notice", { visible: true, timeout: 2000 });
+      assert(await windowId() === before, "W moved the tab without a choice");
+    } finally {
+      await sandboxed.close();
+      await worker.evaluate((other) => chrome.windows.remove(other).catch(() => {}), other);
+      await page.bringToFront();
+    }
+  });
+
   await check("W sends the tab to a new window, or to the one picked", async () => {
     await fresh("/?title=Traveller");
     const id = await tabId();
@@ -4398,14 +4423,6 @@ try {
     await worker.evaluate((id) => chrome.tabs.update(id, { pinned: true }), id);
     await page.evaluate(() => globalThis.stillTheSamePage = true);
 
-    // No other window: straight to a new one, without asking.
-    await key(["W"]);
-    await eventually(async () => (await place()).windowId !== home, "W opened no new window");
-    const created = (await place()).windowId;
-    await eventually(async () => (await place()).pinned, "The tab lost its pin");
-    assert(await page.evaluate(() => globalThis.stillTheSamePage), "The page reloaded");
-
-    // Another window: the picker. Alone in its window, the tab isn't offered a new one.
     const picker = async () => {
       await key(["W"]);
       await ui("send-tab-frame");
@@ -4415,6 +4432,17 @@ try {
     };
     let frame = await picker();
     const keysShown = (frame) => frame.$$eval(".card", (all) => all.map((c) => c.dataset.key));
+    // No other window: it still asks.
+    assert((await keysShown(frame)).join() === "n", `One window: ${await keysShown(frame)}`);
+    await key(["Enter"]);
+    await eventually(async () => (await place()).windowId !== home, "Enter opened no new window");
+    await noUi("send-tab-frame");
+    const created = (await place()).windowId;
+    await eventually(async () => (await place()).pinned, "The tab lost its pin");
+    assert(await page.evaluate(() => globalThis.stillTheSamePage), "The page reloaded");
+
+    // Another window. Alone in its own, the tab isn't offered a new one.
+    frame = await picker();
     assert((await keysShown(frame)).join() === "1", `Alone: ${await keysShown(frame)}`);
     await key(["Escape"]);
     await noUi("send-tab-frame");
@@ -4463,6 +4491,41 @@ try {
       home,
       other,
     );
+    await page.bringToFront();
+  });
+
+  await check("boxes that take the keyboard leave a fullscreen element first", async () => {
+    await fresh();
+    const id = await tabId();
+    const other = await worker.evaluate(
+      async (url) => (await chrome.windows.create({ url, focused: false })).id,
+      `${origin}/?title=Other%20window`,
+    );
+    const openings = {
+      "send-tab-frame": () => key(["W"]),
+      "browser-pages-frame": () =>
+        worker.evaluate(
+          async (id) => BackgroundCommands.openBrowserPages({ tab: await chrome.tabs.get(id) }),
+          id,
+        ),
+      "vomnibar-frame": () => key(["o"]),
+    };
+    for (const [name, open] of Object.entries(openings)) {
+      await page.bringToFront();
+      await page.evaluate(() => document.querySelector("main").requestFullscreen());
+      await pause(300);
+      await open();
+      const hasKeyboard = () =>
+        page.evaluate((name) =>
+          !document.fullscreenElement &&
+          [...document.documentElement.children].some((el) =>
+            el.shadowRoot?.activeElement?.classList.contains(name)
+          ), name);
+      await eventually(hasKeyboard, `${name} opened unseen, or without the keyboard`);
+      await key(["Escape"]);
+      await noUi(name);
+    }
+    await worker.evaluate((other) => chrome.windows.remove(other), other);
     await page.bringToFront();
   });
 

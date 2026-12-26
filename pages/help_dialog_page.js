@@ -62,7 +62,7 @@ const shortRows = {
   tabs: [
     [["TabSwitcher.activate"], "Tab switcher"],
     [[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `selectTab count=${n}`), "Go to tab 1, up to 9"],
-    [["moveTabToWindow"], "Send tab to another window"],
+    [["moveTabToWindow"], "Send tab to another window or profile"],
     [["removeTab"], "Close tab"],
     [["restoreTab"], "Reopen a closed tab"],
     [["moveTabLeft", "moveTabRight"], "Move tab left, right"],

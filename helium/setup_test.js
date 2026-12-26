@@ -1,6 +1,6 @@
 // deno test -A helium/
 import assert from "node:assert/strict";
-import { apply, save } from "./setup.js";
+import { apply, installProfilesHost, save } from "./setup.js";
 
 Deno.test("a missing --profile argument fails without modifying the default profile", async () => {
   const dir = await Deno.makeTempDir();
@@ -78,5 +78,77 @@ Deno.test("apply keeps the first backup and the profile's other shortcuts", asyn
     assert.deepEqual(prefs.helium.browser.custom_accelerators["99999"], { added: ["Alt+K"] });
   } finally {
     await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("the profiles host lists the other profiles, and opens only pages, in known ones", async () => {
+  const dataDir = await Deno.makeTempDir();
+  try {
+    await Deno.mkdir(`${dataDir}/Default`);
+    await installProfilesHost(`${dataDir}/Default`);
+    await installProfilesHost(`${dataDir}/Default`); // Again, as after moving Brovim's folder.
+    const host = JSON.parse(
+      await Deno.readTextFile(`${dataDir}/NativeMessagingHosts/brovim.profiles.json`),
+    );
+    const [origin] = host.allowed_origins;
+    assert.match(origin, /^chrome-extension:\/\/[a-p]{32}\/$/);
+    await Deno.writeTextFile(
+      `${dataDir}/Local State`,
+      JSON.stringify({
+        profile: {
+          info_cache: {
+            Default: { name: "me" },
+            "Profile 1": { name: "vault" },
+            "Profile 2": { name: "work" },
+          },
+        },
+      }),
+    );
+    const writeMarker = async (dir) => {
+      const storage = `${dataDir}/${dir}/Local Extension Settings/${new URL(origin).host}`;
+      await Deno.mkdir(storage, { recursive: true });
+      await Deno.writeTextFile(`${storage}/000003.log`, "\0\x01the-marker\0");
+    };
+
+    // As Helium does: the message's length in four bytes, then the message, with stdin left open.
+    const ask = async (message) => {
+      const json = new TextEncoder().encode(JSON.stringify(message));
+      const child = new Deno.Command(host.path, {
+        args: [origin],
+        stdin: "piped",
+        stdout: "piped",
+        stderr: "piped",
+      }).spawn();
+      const writer = child.stdin.getWriter();
+      await writer.write(new Uint8Array(new Uint32Array([json.length]).buffer));
+      await writer.write(json);
+      const { stdout, stderr } = await child.output();
+      await writer.close().catch(() => {});
+      return {
+        answer: stdout.length > 0 && JSON.parse(new TextDecoder().decode(stdout.slice(4))),
+        error: new TextDecoder().decode(stderr),
+      };
+    };
+    const lookup = { marker: "the-marker" };
+    assert.deepEqual((await ask(lookup)).answer, [], "No profile matched");
+    await writeMarker("Default");
+    assert.deepEqual((await ask(lookup)).answer, [
+      { dir: "Profile 1", name: "vault" },
+      { dir: "Profile 2", name: "work" },
+    ]);
+    await writeMarker("Profile 1");
+    assert.deepEqual((await ask(lookup)).answer, [], "Two profiles matched");
+    for (
+      const [message, error] of [
+        [{ dir: "../Default", url: "https://example.com/" }, /No such profile/],
+        [{ dir: "Profile 1", url: "--no-sandbox" }, /Not a page/],
+      ]
+    ) {
+      const result = await ask(message);
+      assert.equal(result.answer, false);
+      assert.match(result.error, error);
+    }
+  } finally {
+    await Deno.remove(dataDir, { recursive: true });
   }
 });

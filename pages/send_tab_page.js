@@ -2,24 +2,33 @@ import "../lib/utils.js";
 import * as UIComponentMessenger from "./ui_component_messenger.js";
 import { createImage, hostname, letterTile } from "./tab_preview.js";
 
-// The picker for W: one card per window this tab can move to, and one for a new window. The focused
-// card is the selected one. Arrows, h/j/k/l and Tab move, Enter or a card's key picks it, and Escape
-// cancels.
+// The picker for W: one card per window this tab can move to, one for a new window, and one per other
+// profile. The focused card is the selected one. Arrows, h/j/k/l and Tab move, Enter or a card's key
+// picks it, and Escape cancels.
 
 const panel = document.getElementById("panel");
 const cards = document.getElementById("cards");
 
-function open({ windows, canCreate }) {
+function open({ windows, canCreate, profiles }) {
   // shortcut: windows past the ninth have no key; add more keys if anyone keeps that many open.
   const items = windows.map((window, i) =>
-    createCard(i < 9 ? String(i + 1) : "", window.title, window.id, {
+    createCard(i < 9 ? String(i + 1) : "", window.title, { windowId: window.id }, {
       count: window.tabCount === 1 ? "1 tab" : `${window.tabCount} tabs`,
       preview: window.screenshot
         ? createImage(window.screenshot)
         : letterTile(window, hostname(window.url)),
     })
   );
-  if (canCreate) items.push(createCard("n", "New window", null));
+  if (canCreate) items.push(createCard("n", "New window", { windowId: null }));
+  // shortcut: only the first profile has a key; add more keys if anyone has a third profile.
+  items.push(
+    ...profiles.map(({ dir, name }, i) =>
+      createCard(i === 0 ? "p" : "", name, { profile: dir }, {
+        count: "Profile",
+        preview: letterTile({ title: name }, ""),
+      })
+    ),
+  );
   cards.replaceChildren(...items);
   panel.style.setProperty("--count", items.length);
   panel.hidden = false;
@@ -32,7 +41,7 @@ function clear() {
   cards.replaceChildren();
 }
 
-function createCard(key, title, windowId, { count = "", preview = "+" } = {}) {
+function createCard(key, title, target, { count = "", preview = "+" } = {}) {
   const card = document.createElement("button");
   card.className = "card";
   card.dataset.key = key;
@@ -58,7 +67,7 @@ function createCard(key, title, windowId, { count = "", preview = "+" } = {}) {
   card.append(thumb, caption);
   card.addEventListener("click", () => {
     hide();
-    UIComponentMessenger.postMessage({ name: "send", windowId });
+    UIComponentMessenger.postMessage({ name: "send", ...target });
   });
   return card;
 }

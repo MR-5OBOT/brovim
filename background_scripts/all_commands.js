@@ -381,7 +381,7 @@ const allCommands = [
 
   {
     name: "moveTabToWindow",
-    desc: "Send tab to another window",
+    desc: "Send tab to another window or profile",
     group: "tabs",
     background: true,
     noRepeat: true,

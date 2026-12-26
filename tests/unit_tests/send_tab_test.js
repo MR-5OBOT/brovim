@@ -2,7 +2,7 @@ import { withPromise } from "./test_helper.js";
 import "../../lib/settings.js";
 import "../../background_scripts/tab_recency.js";
 import * as bgUtils from "../../background_scripts/bg_utils.js";
-import { sendTab, sendTabTo } from "../../background_scripts/send_tab.js";
+import { sendTab, sendTabTo, sendTabToProfile } from "../../background_scripts/send_tab.js";
 
 context("sending a tab to another window", () => {
   let windows, calls, messages;
@@ -35,17 +35,18 @@ context("sending a tab to another window", () => {
     stub(bgUtils.tabRecency, "getTabsByRecency", () => [1, 30, 20]);
   });
 
-  should("open a new window when there is no other", async () => {
+  should("ask even when a new window is the only choice", async () => {
     windows = [windowOf(10, [1, 2])];
     await sendTab(tab);
-    assert.equal([["create", { tabId: 1, focused: true }]], calls);
-    assert.equal([], messages);
+    assert.equal([], calls);
+    assert.equal([], messages[0].windows);
+    assert.isTrue(messages[0].canCreate);
   });
 
   should("not count private windows for a normal tab", async () => {
     windows = [windowOf(10, [1, 2]), windowOf(40, [4], true)];
     await sendTab(tab);
-    assert.equal("create", calls[0][0]);
+    assert.equal([], messages[0].windows);
   });
 
   should("do nothing in private windows: the owner's choice", async () => {
@@ -69,6 +70,87 @@ context("sending a tab to another window", () => {
     assert.equal("openSendTab", messages[0].handler);
     assert.equal([[30, 2], [20, 1]], messages[0].windows.map((w) => [w.id, w.tabCount]));
     assert.isTrue(messages[0].canCreate);
+  });
+
+  should("leave the tab in place when the page can't show the picker", async () => {
+    stub(chrome.tabs, "sendMessage", () => Promise.resolve(false));
+    windows = [windowOf(10, [1, 2]), windowOf(20, [20]), windowOf(30, [30, 31])];
+    await sendTab(tab);
+    assert.equal([], calls);
+  });
+
+  context("with another profile", () => {
+    const page = { ...tab, url: "https://example.com/1" };
+    const vault = { dir: "Profile 1", name: "vault" };
+    let asked, current;
+
+    setup(() => {
+      asked = [];
+      current = page;
+      windows = [windowOf(10, [1, 2])];
+      stub(chrome.tabs, "get", withPromise(() => current));
+      stub(chrome.tabs, "remove", withPromise((id) => calls.push(["remove", id])));
+      stub(
+        chrome.runtime,
+        "sendNativeMessage",
+        withPromise((_host, message) => {
+          asked.push(message);
+          return message.marker ? [vault] : true;
+        }),
+      );
+    });
+
+    should("offer it even when there is no other window", async () => {
+      await sendTab(page);
+      assert.equal([vault], messages[0].profiles);
+      assert.isTrue(messages[0].canCreate);
+      assert.equal([], calls);
+    });
+
+    should("not offer it for a page that can't open there", async () => {
+      await sendTab({ ...tab, url: "chrome://settings/" });
+      assert.equal([], asked);
+      assert.equal([], messages[0].profiles);
+    });
+
+    should("never create a window when the picker is blocked", async () => {
+      stub(chrome.tabs, "sendMessage", () => Promise.resolve(false));
+      await sendTab(page);
+      assert.equal([], calls);
+    });
+
+    should("close the tab once the page is open there", async () => {
+      await sendTabToProfile(page, vault.dir);
+      assert.equal([{ dir: vault.dir, url: page.url }], asked);
+      assert.equal([["remove", 1]], calls);
+    });
+
+    should("leave a pinned tab open here too", async () => {
+      await sendTabToProfile({ ...page, pinned: true }, vault.dir);
+      assert.equal([{ dir: vault.dir, url: page.url }], asked);
+      assert.equal([], calls);
+    });
+
+    const changes = [
+      ["pinned it", { pinned: true }],
+      ["navigated away", { url: "https://example.com/2" }],
+      ["started navigating", { pendingUrl: "https://example.com/2" }],
+    ];
+    for (const [action, change] of changes) {
+      should(`keep the tab if the user ${action} during the send`, async () => {
+        const sending = sendTabToProfile(page, vault.dir);
+        current = { ...page, ...change };
+        await sending;
+        assert.equal([], calls);
+      });
+    }
+
+    should("keep the tab when the page didn't open there", async () => {
+      stub(chrome.runtime, "sendNativeMessage", () => Promise.reject(new Error("exited")));
+      await sendTabToProfile(page, vault.dir);
+      assert.equal([], calls);
+      assert.equal("Could not send the tab", messages[0].message);
+    });
   });
 
   should("bring the tab to the front of the picked window, still pinned", async () => {

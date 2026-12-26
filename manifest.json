@@ -39,7 +39,9 @@
     "scripting",
     "favicon", // The favicon permission is not yet supported by Firefox.
     "webNavigation",
-    "search"
+    "search",
+    // W asks helium/profiles_host.js about the other profiles.
+    "nativeMessaging"
   ],
   "content_scripts": [
     {

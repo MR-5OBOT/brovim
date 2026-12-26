@@ -70,8 +70,8 @@ const Vomnibar = {
     });
   },
 
-  // The picker for W: which window gets this tab. See background_scripts/send_tab.js.
-  // - options: the windows to show, and whether to offer a new one.
+  // The picker for W: which window or profile gets this tab. See background_scripts/send_tab.js.
+  // - options: the windows and profiles to show, and whether to offer a new window.
   activateSendTab(options) {
     HelpDialog.abort();
     if (this.sendTabUI?.detached) this.sendTabUI = null;
@@ -80,7 +80,12 @@ const Vomnibar = {
       // The choice goes through this script: in Firefox, the frame's own messages don't name its tab.
       this.sendTabUI.load("pages/send_tab_page.html", "send-tab-frame", ({ data }) => {
         if (data.name !== "send") return;
-        chrome.runtime.sendMessage({ handler: "sendTabToWindow", windowId: data.windowId });
+        const { windowId, profile } = data;
+        chrome.runtime.sendMessage(
+          profile
+            ? { handler: "sendTabToProfile", profile }
+            : { handler: "sendTabToWindow", windowId },
+        );
       }, { early: true });
     }
     this.sendTabUI.show({ ...options, name: "activate" }, {

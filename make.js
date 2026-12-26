@@ -196,6 +196,8 @@ async function buildStorePackage() {
   chromeManifest.host_permissions = chromeManifest.host_permissions.filter((origin) =>
     !origin.startsWith("chrome:")
   );
+  // W's profiles need helium/profiles_host.js, which the packages leave out.
+  chromeManifest.permissions = chromeManifest.permissions.filter((p) => p != "nativeMessaging");
   const excludedNames = excludeList.map((pattern) => path.globToRegExp(pattern));
   const copyFiles = async (source, destination) => {
     await fs.ensureDir(destination);

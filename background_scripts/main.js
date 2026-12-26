@@ -22,7 +22,7 @@ import { ensureContentScripts } from "./content_script_bootstrap.js";
 import { initializeInternalPages } from "./internal_pages.js";
 import { initializeBrowserPages, openBrowserPages } from "./browser_pages.js";
 import { getTabSwitcherData, isSleeping, switchToPreviousRecentTab } from "./recent_tabs.js";
-import { sendTab, sendTabTo } from "./send_tab.js";
+import { sendTab, sendTabTo, sendTabToProfile } from "./send_tab.js";
 import {
   captureThumbnail,
   findThumbnails,
@@ -628,6 +628,7 @@ const sendRequestHandlers = {
 
   selectSpecificTab,
   sendTabToWindow: ({ tab, windowId }) => sendTabTo(tab, windowId),
+  sendTabToProfile: ({ tab, profile }) => sendTabToProfile(tab, profile),
   focusPage: ({ tab }) => focusPage(tab),
   async quickSwitchTab({ tab, cycle }) {
     // A busy page can report its tap after the background already switched away from it.

@@ -5,6 +5,7 @@
 //
 //   deno run -A helium/setup.js                  apply both; close Helium first
 //   deno run -A helium/setup.js save             copy the profile's current shortcuts here
+//   deno run -A helium/setup.js profiles         let W send tabs to other profiles; Helium can stay open
 //   ... --profile ~/.config/net.imput.helium/Default   another profile (this is the default)
 
 const configDir = Deno.env.get("XDG_CONFIG_HOME") || `${Deno.env.get("HOME")}/.config`;
@@ -68,6 +69,30 @@ export async function save(profile = defaultProfile, shortcutsFile = defaultShor
   await Deno.writeTextFile(shortcutsFile, JSON.stringify(shortcuts, null, 2) + "\n");
 }
 
+// Tells Helium to run profiles_host.js for the Brovim loaded from this folder, in every profile.
+export async function installProfilesHost(profile = defaultProfile) {
+  // An unpacked extension's id is the start of its folder's SHA-256, written with a-p for 0-f.
+  const folder = await Deno.realPath(`${import.meta.dirname}/..`);
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(folder));
+  const id = new Uint8Array(hash).toHex().slice(0, 32)
+    .replace(/./g, (digit) => "abcdefghijklmnop"[parseInt(digit, 16)]);
+  await Deno.mkdir(`${profile}/../NativeMessagingHosts`, { recursive: true });
+  const hosts = await Deno.realPath(`${profile}/../NativeMessagingHosts`);
+  const link = `${hosts}/brovim_profiles_host.js`;
+  await Deno.remove(link).catch(() => {});
+  await Deno.symlink(`${folder}/helium/profiles_host.js`, link);
+  await Deno.writeTextFile(
+    `${hosts}/brovim.profiles.json`,
+    JSON.stringify({
+      name: "brovim.profiles",
+      description: "Lets Brovim send tabs to other profiles",
+      path: link,
+      type: "stdio",
+      allowed_origins: [`chrome-extension://${id}/`],
+    }),
+  );
+}
+
 if (import.meta.main) {
   const args = [...Deno.args];
   const at = args.indexOf("--profile");
@@ -79,12 +104,15 @@ if (import.meta.main) {
     if (args[0] === "save") {
       await save(profile);
       console.log(`Saved the shortcuts of ${profile} to helium/shortcuts.json.`);
+    } else if (args[0] === "profiles") {
+      await installProfilesHost(profile);
+      console.log("W can now send tabs to other profiles. Reload Brovim in each profile.");
     } else if (args[0] == null || args[0] === "apply") {
       await apply(profile);
       console.log(`Applied helium/shortcuts.json to ${profile} and checked ${defaultFlagsFile}.`);
       console.log("Start Helium with helium-browser so the flag takes effect.");
     } else {
-      throw new Error("Usage: deno run -A helium/setup.js [apply|save] [--profile <dir>]");
+      throw new Error("Usage: deno run -A helium/setup.js [apply|save|profiles] [--profile <dir>]");
     }
   } catch (error) {
     console.error(error.message);
