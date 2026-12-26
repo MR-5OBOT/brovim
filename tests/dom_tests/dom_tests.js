@@ -1020,6 +1020,56 @@ context("FindMode rendered text", () => {
     assert.equal([0, 1, 2, 3, 4, 0, 4, 3, 2, 1, 0, 4], visited);
   });
 
+  // Live feeds do these between two presses of n.
+  const interruptions = {
+    "rebuilds the matched text": (posts) => {
+      for (const post of posts.querySelectorAll("p")) {
+        const html = post.innerHTML;
+        post.innerHTML = html;
+      }
+    },
+    "rebuilds the whole post": (posts) => {
+      for (const post of [...posts.children]) post.replaceWith(post.cloneNode(true));
+    },
+    "clears the selection": () => getSelection().removeAllRanges(),
+  };
+  for (const [what, interrupt] of Object.entries(interruptions)) {
+    should(`step on to the next match when the page ${what}`, () => {
+      stub(FindModeHistory, "getQuery", () => "feedneedle");
+      fixture.innerHTML = "<p>one feedneedle, feedneedle</p>" + "<p>same feedneedle</p>".repeat(3);
+      getSelection().removeAllRanges();
+      const visited = [];
+      for (const backwards of [false, false, false, false, false, false, true, true]) {
+        FindMode.findNext(backwards);
+        visited.push(FindMode.query.activeMatchIndex);
+        // Twice: replacing posts one by one moves the lost selection towards the first.
+        interrupt(fixture);
+        interrupt(fixture);
+      }
+      assert.equal([0, 1, 2, 3, 4, 0, 4, 3], visited);
+    });
+  }
+
+  should("not skip a match when the page removes the one before it", () => {
+    stub(FindModeHistory, "getQuery", () => "feedneedle");
+    fixture.innerHTML = "<p>one feedneedle</p><p>two feedneedle</p><p>three feedneedle</p>";
+    getSelection().removeAllRanges();
+    FindMode.findNext(false);
+    fixture.firstElementChild.remove();
+    FindMode.findNext(false);
+    assert.equal("two feedneedle", getSelection().anchorNode.data);
+  });
+
+  should("search from a click, not from the last match", () => {
+    stub(FindModeHistory, "getQuery", () => "feedneedle");
+    fixture.innerHTML = "<p>one feedneedle</p><p>two feedneedle</p><p>three feedneedle</p>";
+    getSelection().removeAllRanges();
+    FindMode.findNext(false);
+    getSelection().collapse(fixture.lastElementChild.firstChild, 0);
+    FindMode.findNext(false);
+    assert.equal("three feedneedle", getSelection().anchorNode.data);
+  });
+
   should("resume saved searches in either direction without skipping the first match", () => {
     stub(FindModeHistory, "getQuery", () => "savedneedle");
     fixture.innerHTML = "<p>savedneedle first</p><p>savedneedle last</p>";

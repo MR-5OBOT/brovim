@@ -181,8 +181,7 @@ class FindMode extends Mode {
   }
 
   // Start at the current selection, including selections inside an open shadow root.
-  static updateActiveMatchIndex() {
-    const selection = globalThis.getSelection();
+  static updateActiveMatchIndex(selection = globalThis.getSelection()) {
     const index = selection.anchorNode?.isConnected
       ? this.query.matches.findIndex(({ range }) => isMatchAtOrAfterSelection(range, selection))
       : 0;
@@ -210,17 +209,32 @@ class FindMode extends Mode {
     const mostRecentQuery = FindModeHistory.getQuery();
     this.updateQuery(mostRecentQuery);
     const selection = globalThis.getSelection();
-    const selected = selection.rangeCount ? selection.getRangeAt(0) : null;
+    const landed = this.query.landed;
+    // If the page cleared the selection, search on from the last match rather than from the top.
+    const selected = selection.rangeCount ? selection.getRangeAt(0) : landed?.range;
+    if (selected && !selection.rangeCount) {
+      const { startContainer: anchorNode, startOffset: anchorOffset } = selected;
+      this.updateActiveMatchIndex({ anchorNode, anchorOffset });
+    }
     // A selected match is where the last n or N landed: step on from it. Matches run in the order
     // the page shows them, which comparing DOM positions can't follow: text a web component shows
     // through a <slot> sits among its shadow content, and n would bounce between two matches.
-    const current = selected
+    let current = selected
       ? this.query.matches.findIndex(({ range }) =>
         selected.startContainer === range.startContainer &&
         selected.startOffset === range.startOffset &&
         selected.endContainer === range.endContainer && selected.endOffset === range.endOffset
       )
       : -1;
+    // Live pages (a feed) can rebuild the text of that match, which leaves its range empty, at or
+    // before the same text. Step on from there too, or n would land on that match forever.
+    if (current < 0 && landed && selected === landed.range) {
+      const { matches, activeMatchIndex } = this.query;
+      const isLanded = (match) => match?.run === landed.run && match.index === landed.index;
+      current = isLanded(matches[landed.at])
+        ? landed.at
+        : matches.findIndex((match, i) => i >= activeMatchIndex && isLanded(match));
+    }
     if (current >= 0) this.query.activeMatchIndex = current;
     // Forward search includes the first match at/after the cursor unless it is already selected.
     // Backward search takes the preceding match, wrapping to the last when no selection exists.
@@ -246,7 +260,14 @@ class FindMode extends Mode {
 
     const match = this.query?.matches?.[this.query.activeMatchIndex];
     if (query && match?.range.startContainer.isConnected) {
-      result = highlight(match.range);
+      const range = match.range.cloneRange();
+      result = highlight(range);
+      this.query.landed = {
+        range,
+        run: match.run,
+        index: match.index,
+        at: this.query.activeMatchIndex,
+      };
     }
 
     // window.find focuses the |window| that it is called on. This gives us an opportunity to
@@ -354,9 +375,8 @@ const selectFoundInputElement = function () {
   }
 };
 
-const highlight = (matchRange) => {
+const highlight = (range) => {
   const selection = globalThis.getSelection();
-  const range = matchRange.cloneRange();
   selection.removeAllRanges();
   selection.addRange(range);
   // Pages can mark text unselectable (user-select: none), and Chrome doesn't paint a selection
@@ -479,7 +499,7 @@ const collectFindMatches = (pattern) => {
         last.endNode,
         last.collapsed ? last.endOffset : last.offset + end - last.start,
       );
-      matches.push({ text: match[0], range });
+      matches.push({ text: match[0], range, run: rendered, index: match.index });
     }
   }
   return matches;
