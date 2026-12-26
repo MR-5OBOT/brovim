@@ -1085,6 +1085,17 @@ const spanWrap = (hintString) => {
   return innerHTML.join("");
 };
 
+// Only MUI's development builds mark a tooltip's trigger. In production it shows by the tooltip's text
+// on an element that otherwise has no name: aria-label without a role, or title on an SVG icon.
+// Tables and lists have labels of their own. A tooltip with rich content leaves no trace while it's
+// closed, so the "?" icon itself counts.
+const muiTooltipTriggers = [
+  "[data-mui-internal-clone-element]",
+  ':is(svg, span, p, div)[class*="Mui"][aria-label]:not([role])',
+  "svg.MuiSvgIcon-root[title]",
+  'svg.MuiSvgIcon-root[data-testid^="Help"]',
+].join(", ");
+
 const LocalHints = {
   // Returns an array of LocalHints if the element is visible and clickable, and computes the rect
   // which bounds this element in the viewport. We return an array because there may be more than
@@ -1283,9 +1294,10 @@ const LocalHints = {
 
     // MUI tooltip triggers (the "?" icons) open on hover; the hint's click sends that mouseover, and
     // Escape sends the mouseout that closes them.
+    // An icon in a button is part of that button.
     if (
-      !isClickable && this.hintCustomMenus &&
-      element.hasAttribute("data-mui-internal-clone-element")
+      !isClickable && this.hintCustomMenus && element.matches(muiTooltipTriggers) &&
+      !element.closest('a, button, [role="button"], [role="menuitem"], [role="tab"]')
     ) {
       isClickable = possibleFalsePositive = true;
     }

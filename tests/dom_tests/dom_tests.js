@@ -174,6 +174,27 @@ context("Custom menu hints", () => {
     assert.equal("label", LocalHints.getElementUnderHint(hint).id);
     DomUtils.removeElement(flash);
   });
+
+  // The HTML of MUI 5's production build, which has no marker for them.
+  should("hint the tooltip triggers of a production MUI site, and nothing else there", () => {
+    stubSettings("hintCustomMenus", true);
+    const icon = (attributes) =>
+      `<svg class="MuiSvgIcon-root" aria-hidden="true" width="24" height="24" ${attributes}></svg>`;
+    document.getElementById("test-div").innerHTML = icon('id="label" aria-label="Loss limit"') +
+      icon('id="described" title="Loss limit"') +
+      icon('id="rich" data-testid="HelpOutlineIcon"') +
+      `<span id="box" class="MuiBox-root" aria-label="Loss limit">${icon("")}</span>` +
+      '<p id="text" class="MuiTypography-root" aria-label="Loss limit">Balance</p>' +
+      `<button id="button" class="MuiButtonBase-root" aria-label="Help">${
+        icon('id="inside" data-testid="HelpIcon"')
+      }</button>` +
+      icon('id="plain" data-testid="HomeIcon"') +
+      '<table id="table" class="MuiTable-root" aria-label="Trades"><tr><td>1</td></tr></table>' +
+      '<span id="rating" class="MuiRating-root" role="img" aria-label="3 Stars">***</span>';
+    assert.equal(["box", "button", "described", "label", "rich", "text"], hintedIds());
+    stubSettings("hintCustomMenus", false);
+    assert.equal(["button"], hintedIds());
+  });
 });
 
 context("jsaction matching", () => {
